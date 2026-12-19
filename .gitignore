@@ -1,0 +1,32 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Downloaded / generated datasets and download scripts
+data/
+scripts/
+
+# Standalone audio files & dataset archives
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.m4a
+*.tar.gz
+
+# Logs, OS, and editor files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
