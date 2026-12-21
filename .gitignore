@@ -16,6 +16,9 @@ __pycache__/
 data/
 scripts/
 
+# Ignored test files
+tests/test_layer1_and_schemas.py
+
 # Standalone audio files & dataset archives
 *.wav
 *.flac
