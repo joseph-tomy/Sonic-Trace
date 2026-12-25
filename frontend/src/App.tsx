@@ -33,13 +33,13 @@ function saveStoredHistory(entries: HistoryEntry[]): void {
 }
 
 const DETECTOR_COLORS: Record<string, string> = {
-  lpc_residual: "#f472b6",
-  energy_silence: "#fbbf24",
-  spectral_flux: "#38bdf8",
-  mfcc_divergence: "#a78bfa",
-  isolation_forest: "#34d399",
-  pitch_continuity: "#22d3ee",
-  copy_move: "#fb7185",
+  lpc_residual: "#fde047",
+  energy_silence: "#fb923c",
+  spectral_flux: "#c084fc",
+  mfcc_divergence: "#f472b6",
+  isolation_forest: "#2dd4bf",
+  pitch_continuity: "#84cc16",
+  copy_move: "#f87171",
 };
 
 function verdictClass(verdict: string): string {
@@ -183,9 +183,9 @@ export const App: React.FC = () => {
       type: "scatter",
       mode: "lines",
       name: "Waveform Envelope",
-      line: { color: "#60a5fa", width: 1.3 },
+      line: { color: "#fbbf24", width: 1.8 },
       fill: "tozeroy",
-      fillcolor: "rgba(96, 165, 250, 0.16)",
+      fillcolor: "rgba(251, 191, 36, 0.24)",
       xaxis: "x",
       yaxis: "y",
     });
@@ -197,7 +197,14 @@ export const App: React.FC = () => {
         y: spectrogram.freqs_hz,
         z: spectrogram.z_db,
         type: "heatmap",
-        colorscale: "Viridis",
+        colorscale: [
+          [0, "#111218"],
+          [0.22, "#2d225a"],
+          [0.48, "#7e226e"],
+          [0.74, "#ea580c"],
+          [0.92, "#facc15"],
+          [1, "#fef9c3"],
+        ],
         showscale: false,
         name: "Spectrogram (dB)",
         xaxis: "x",
@@ -215,7 +222,7 @@ export const App: React.FC = () => {
         type: "scatter",
         mode: "lines",
         name: "Fused Boundary",
-        line: { color: "#f97316", width: 2 },
+        line: { color: "#ff7b29", width: 2.6 },
         xaxis: "x",
         yaxis: fusedAxis,
       },
@@ -225,7 +232,7 @@ export const App: React.FC = () => {
         type: "scatter",
         mode: "lines",
         name: "Fused Region",
-        line: { color: "#ef4444", width: 2, dash: "dot" },
+        line: { color: "#ff4d79", width: 2.4, dash: "dot" },
         xaxis: "x",
         yaxis: fusedAxis,
       }
@@ -239,7 +246,7 @@ export const App: React.FC = () => {
         type: "scatter",
         mode: "lines",
         name: detName,
-        line: { color: DETECTOR_COLORS[detName] ?? "#cbd5e1", width: 1.2 },
+        line: { color: DETECTOR_COLORS[detName] ?? "#e2e4f0", width: 1.8 },
         xaxis: "x",
         yaxis: detAxis,
       });
@@ -263,32 +270,40 @@ export const App: React.FC = () => {
         x1,
         y0: 0,
         y1: 1,
-        fillcolor: isSelected ? "rgba(56, 189, 248, 0.24)" : "rgba(239, 68, 68, 0.16)",
-        line: { color: isSelected ? "#38bdf8" : "#ef4444", width: isSelected ? 2 : 1 },
+        fillcolor: isSelected ? "rgba(250, 204, 21, 0.28)" : "rgba(251, 146, 60, 0.20)",
+        line: { color: isSelected ? "#fde047" : "#fb923c", width: isSelected ? 2.5 : 1.8 },
       };
     });
 
+    const axisChrome = {
+      gridcolor: "rgba(255, 255, 255, 0.11)",
+      zerolinecolor: "rgba(255, 255, 255, 0.22)",
+      linecolor: "#313342",
+      tickfont: { color: "#d5d8e6", size: 11 },
+      titlefont: { color: "#f0eef6", size: 12 },
+    };
+
     if (showSpectrogram) {
       return {
-        height: 620,
+        height: 650,
         shapes,
-        legend: { orientation: "h", y: 1.05 },
-        xaxis: { title: "Time (s)", anchor: "y4" },
-        yaxis: { domain: [0.76, 0.98], title: "Amp" },
-        yaxis2: { domain: [0.50, 0.72], title: "Hz" },
-        yaxis3: { domain: [0.26, 0.46], title: "Fused", range: [0, 1.05] },
-        yaxis4: { domain: [0.0, 0.22], title: "Det Z" },
+        legend: { orientation: "h", y: 1.03, yanchor: "bottom", font: { color: "#eceef4" } },
+        xaxis: { title: "Time (s)", anchor: "y4", ...axisChrome },
+        yaxis: { domain: [0.76, 0.98], title: "Amp", ...axisChrome },
+        yaxis2: { domain: [0.50, 0.72], title: "Hz", ...axisChrome },
+        yaxis3: { domain: [0.26, 0.46], title: "Fused", range: [0, 1.05], ...axisChrome },
+        yaxis4: { domain: [0.0, 0.22], title: "Det Z", ...axisChrome },
       };
     }
 
     return {
-      height: 500,
+      height: 530,
       shapes,
-      legend: { orientation: "h", y: 1.06 },
-      xaxis: { title: "Time (s)", anchor: "y3" },
-      yaxis: { domain: [0.68, 0.98], title: "Amp" },
-      yaxis2: { domain: [0.35, 0.62], title: "Fused", range: [0, 1.05] },
-      yaxis3: { domain: [0.0, 0.30], title: "Det Z" },
+      legend: { orientation: "h", y: 1.03, yanchor: "bottom", font: { color: "#eceef4" } },
+      xaxis: { title: "Time (s)", anchor: "y3", ...axisChrome },
+      yaxis: { domain: [0.68, 0.98], title: "Amp", ...axisChrome },
+      yaxis2: { domain: [0.35, 0.62], title: "Fused", range: [0, 1.05], ...axisChrome },
+      yaxis3: { domain: [0.0, 0.30], title: "Det Z", ...axisChrome },
     };
   }, [report, showSpectrogram, activeRegionId]);
 
@@ -385,15 +400,15 @@ export const App: React.FC = () => {
           <div>
             <strong>{loading ? "Analyzing audio..." : "Drop audio file here or click to upload"}</strong>
           </div>
-          <div style={{ fontSize: "0.8rem", color: "#94a3b8", marginTop: 4 }}>
+          <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: 4 }}>
             Supports WAV, FLAC, OGG, and MP3 (native sample rate preserved)
           </div>
         </div>
 
         <div className="sensitivity-bar">
-          <span style={{ fontSize: "0.82rem", color: "#94a3b8" }}>
+          <span style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
             Detection Sensitivity:{" "}
-            <strong style={{ color: "#e2e8f0" }}>
+            <strong style={{ color: "var(--text)" }}>
               {sensitivity === "strict"
                 ? "Strict (Fewest False Alarms)"
                 : sensitivity === "high"
@@ -475,7 +490,7 @@ export const App: React.FC = () => {
                 <span>
                   Suspicion Score: <strong>{report.summary.suspicion_score.toFixed(1)} / 100</strong>
                 </span>
-                <span style={{ color: "#94a3b8", fontSize: "0.88rem" }}>
+                <span style={{ color: "var(--muted)", fontSize: "0.88rem" }}>
                   ({report.summary.suspicious_region_count} region
                   {report.summary.suspicious_region_count === 1 ? "" : "s"} flagged)
                 </span>
@@ -513,7 +528,7 @@ export const App: React.FC = () => {
                 <audio ref={audioRef} controls src={audioUrl} />
               </div>
             )}
-            <p style={{ margin: "10px 0 0", fontSize: "0.86rem", color: "#cbd5e1" }}>
+            <p style={{ margin: "10px 0 0", fontSize: "0.86rem", color: "var(--text)" }}>
               {explainVerdict(report.summary.verdict, report.summary.suspicious_region_count)}
             </p>
           </section>
@@ -559,7 +574,7 @@ export const App: React.FC = () => {
               Flagged Regions ({report.suspicious_regions.length})
             </strong>
             {report.suspicious_regions.length === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "0.86rem", margin: "8px 0 0" }}>
+              <p style={{ color: "var(--muted)", fontSize: "0.86rem", margin: "8px 0 0" }}>
                 No suspicious tampering regions detected above threshold.
               </p>
             ) : (
@@ -576,12 +591,12 @@ export const App: React.FC = () => {
                         <span>
                           #{r.region_id} · {info.plainTitle}
                         </span>
-                        <span>{(r.confidence * 100).toFixed(0)}% conf</span>
+                        <span style={{ color: "var(--muted)" }}>{(r.confidence * 100).toFixed(0)}% conf</span>
                       </div>
-                      <div style={{ fontSize: "0.82rem", color: "#38bdf8", marginTop: 4 }}>
+                      <div style={{ fontSize: "0.82rem", color: "#c8bff8", marginTop: 4, fontWeight: 600 }}>
                         {r.t_start.toFixed(2)}s – {r.t_end.toFixed(2)}s
                       </div>
-                      <p className="region-notes" style={{ color: "#cbd5e1" }}>
+                      <p className="region-notes" style={{ color: "var(--muted)" }}>
                         {info.plainSummary}
                       </p>
                       <div className="sample-pills">

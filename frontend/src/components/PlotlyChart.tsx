@@ -21,10 +21,10 @@ export const PlotlyChart: React.FC<PlotlyChartProps> = ({
     if (!el) return;
 
     const mergedLayout: Partial<Plotly.Layout> = {
-      paper_bgcolor: "#0f172a",
-      plot_bgcolor: "#0f172a",
-      font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 12 },
-      margin: { l: 54, r: 22, t: 26, b: 40 },
+      paper_bgcolor: "#1f2028",
+      plot_bgcolor: "#111218",
+      font: { color: "#eceef4", family: "Inter, system-ui, sans-serif", size: 12 },
+      margin: { l: 56, r: 24, t: 74, b: 42 },
       ...layout,
     };
 
