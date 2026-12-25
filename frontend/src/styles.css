@@ -397,3 +397,39 @@ body {
   margin-top: 4px;
   color: var(--muted);
 }
+
+.sensitivity-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.seg-group {
+  display: inline-flex;
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: #0284c7;
+  color: #fff;
+  font-weight: 600;
+}

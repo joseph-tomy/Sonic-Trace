@@ -66,6 +66,7 @@ export interface HistoryEntry {
   checkedAt: string;
   report: AnalysisResponse;
   audioUrl?: string | null;
+  file?: File | null;
 }
 
 export interface AggregateMetrics {

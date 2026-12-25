@@ -13,10 +13,11 @@ DEFAULT_GRID_DT_SEC: float = 0.010
 # Normalization specs for continuous MAD-Z-scored detectors: (scale_floor, z_low, z_high)
 # Calibrated against clean speech percentiles so normal plosives/vowels stay near 0..0.3.
 _CONTINUOUS_SPECS: dict[str, tuple[float, float, float]] = {
-    "lpc_residual": (0.25, 4.0, 16.0),
-    "spectral_flux": (0.02, 3.5, 9.0),
-    "mfcc_divergence": (0.05, 3.0, 6.5),
+    "lpc_residual": (0.45, 5.0, 18.0),
+    "spectral_flux": (0.03, 4.0, 10.5),
+    "mfcc_divergence": (0.08, 3.6, 7.5),
     "isolation_forest": (0.015, 2.5, 6.0),
+    "pitch_continuity": (0.25, 2.8, 6.0),
 }
 
 
@@ -98,7 +99,7 @@ def _robust_z_curve(values: np.ndarray, scale_floor: float) -> np.ndarray:
     ref = values if (nz.size >= 0.6 * values.size) else nz
     med = float(np.median(ref))
     mad = float(np.median(np.abs(ref - med)))
-    scale = max(1.4826 * mad, scale_floor)
+    scale = max(1.4826 * mad, 0.75 * float(np.std(ref)), scale_floor)
     return np.maximum(0.0, (values - med) / scale)
 
 
@@ -193,6 +194,7 @@ def normalize_and_align(
         "spectral_flux": 1.0,
         "mfcc_divergence": 1.15,
         "isolation_forest": 0.75,
+        "pitch_continuity": 0.90,
         "energy_silence": 1.25,
         "copy_move": 1.25,
     }

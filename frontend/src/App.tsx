@@ -38,6 +38,7 @@ const DETECTOR_COLORS: Record<string, string> = {
   spectral_flux: "#38bdf8",
   mfcc_divergence: "#a78bfa",
   isolation_forest: "#34d399",
+  pitch_continuity: "#22d3ee",
   copy_move: "#fb7185",
 };
 
@@ -63,9 +64,11 @@ export const App: React.FC = () => {
     spectral_flux: true,
     mfcc_divergence: true,
     isolation_forest: true,
+    pitch_continuity: true,
     copy_move: true,
   });
   const [loading, setLoading] = useState(false);
+  const [sensitivity, setSensitivity] = useState<"strict" | "balanced" | "high">("balanced");
   const [error, setError] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [activeRegionId, setActiveRegionId] = useState<number | null>(null);
@@ -74,6 +77,7 @@ export const App: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const sessionUrlsRef = useRef<string[]>([]);
+  const lastFileRef = useRef<File | null>(null);
 
   useEffect(() => {
     fetch("/api/benchmark")
@@ -100,11 +104,13 @@ export const App: React.FC = () => {
     setActiveHistoryId(entry.id);
     setReport(entry.report);
     setAudioUrl(entry.audioUrl ?? null);
+    lastFileRef.current = entry.file ?? null;
   };
 
   const clearHistory = () => {
     sessionUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     sessionUrlsRef.current = [];
+    lastFileRef.current = null;
     setHistory([]);
     setActiveHistoryId(null);
     try {
@@ -114,29 +120,41 @@ export const App: React.FC = () => {
     }
   };
 
-  const analyzeFile = async (file: File) => {
+  const analyzeFile = async (
+    file: File,
+    mode: "strict" | "balanced" | "high" = sensitivity,
+    reuseAudioUrl?: string | null
+  ) => {
     setLoading(true);
     setError(null);
     setActiveRegionId(null);
 
-    const localUrl = URL.createObjectURL(file);
-    sessionUrlsRef.current.push(localUrl);
-    setAudioUrl(localUrl);
-
     try {
       const form = new FormData();
       form.append("file", file);
-      const resp = await fetch("/api/analyze", { method: "POST", body: form });
+      const resp = await fetch(`/api/analyze?sensitivity=${encodeURIComponent(mode)}`, {
+        method: "POST",
+        body: form,
+      });
       const data = await resp.json();
       if (!resp.ok) {
         throw new Error(data.detail || `Request failed (${resp.status})`);
       }
+
+      const localUrl = reuseAudioUrl || URL.createObjectURL(file);
+      if (!reuseAudioUrl) {
+        sessionUrlsRef.current.push(localUrl);
+      }
+      lastFileRef.current = file;
+      setAudioUrl(localUrl);
+
       const typedReport = data as AnalysisResponse;
       const newEntry: HistoryEntry = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         checkedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
         report: typedReport,
         audioUrl: localUrl,
+        file,
       };
       setReport(typedReport);
       setExpandedTechIds({});
@@ -369,6 +387,37 @@ export const App: React.FC = () => {
           </div>
           <div style={{ fontSize: "0.8rem", color: "#94a3b8", marginTop: 4 }}>
             Supports WAV, FLAC, OGG, and MP3 (native sample rate preserved)
+          </div>
+        </div>
+
+        <div className="sensitivity-bar">
+          <span style={{ fontSize: "0.82rem", color: "#94a3b8" }}>
+            Detection Sensitivity:{" "}
+            <strong style={{ color: "#e2e8f0" }}>
+              {sensitivity === "strict"
+                ? "Strict (Fewest False Alarms)"
+                : sensitivity === "high"
+                ? "High (Catches Subtle Crossfades)"
+                : "Balanced (Recommended)"}
+            </strong>
+          </span>
+          <div className="seg-group" role="group" aria-label="Detection Sensitivity">
+            {(["strict", "balanced", "high"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                disabled={loading}
+                className={`seg-btn ${sensitivity === mode ? "active" : ""}`}
+                onClick={() => {
+                  setSensitivity(mode);
+                  if (lastFileRef.current) {
+                    analyzeFile(lastFileRef.current, mode, audioUrl);
+                  }
+                }}
+              >
+                {mode === "strict" ? "Strict" : mode === "balanced" ? "Balanced" : "High"}
+              </button>
+            ))}
           </div>
         </div>
       </section>

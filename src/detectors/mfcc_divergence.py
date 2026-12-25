@@ -19,6 +19,7 @@ class _AcousticFeatures:
     mfcc: np.ndarray
     centroid: np.ndarray
     flatness: np.ndarray
+    flat_hf: np.ndarray
     zcr: np.ndarray
     active_indices: np.ndarray
 
@@ -60,6 +61,11 @@ def _extract_acoustic_features(
     mag_sum = np.sum(mag, axis=1) + 1e-12
     centroid = (mag @ freqs) / (mag_sum * (sr / 2.0))
     flatness = np.exp(np.mean(np.log(power), axis=1)) / np.mean(power, axis=1)
+    hf_mask = (freqs >= 1800.0) & (freqs <= min(5200.0, 0.34 * float(sr)))
+    if not np.any(hf_mask):
+        hf_mask = freqs >= 0.25 * float(sr)
+    sub_hf = np.square(mag[:, hf_mask]) + 1e-12
+    flat_hf = np.exp(np.mean(np.log(sub_hf), axis=1)) / np.mean(sub_hf, axis=1)
     signs = frames >= 0.0
     zcr = np.mean(signs[:, 1:] != signs[:, :-1], axis=1)
 
@@ -72,6 +78,7 @@ def _extract_acoustic_features(
         mfcc=mfcc,
         centroid=centroid,
         flatness=flatness,
+        flat_hf=flat_hf,
         zcr=zcr,
         active_indices=active_indices,
     )
@@ -209,7 +216,7 @@ def detect_mfcc_divergence(
 def detect_isolation_forest(
     context: AudioContext,
     *,
-    block_frames: int = 20,
+    block_frames: int = 30,
     random_state: int = 42,
     event_z_threshold: float = 3.0,
     min_raw_score: float = 0.04,
@@ -245,11 +252,12 @@ def detect_isolation_forest(
             feats.mfcc[act],
             feats.centroid[act],
             feats.flatness[act],
+            feats.flat_hf[act],
             feats.zcr[act],
         ]
     )
     # If raw acoustic features barely vary across the file, the signal is stationary.
-    if float(np.max(np.std(feature_mat[:, :-3], axis=0))) < 0.25:
+    if float(np.max(np.std(feature_mat[:, :-4], axis=0))) < 0.25:
         return DetectorResult(
             detector_name="isolation_forest",
             times_sec=feats.times_sec,

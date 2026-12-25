@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
 from api.serializers import serialize_report
 from src.core.formats import (
@@ -17,6 +17,7 @@ from src.core.formats import (
     UnsupportedFormatError,
 )
 from src.core.pipeline import analyze_audio
+from src.fusion.localize import SensitivityMode
 
 router = APIRouter(prefix="/api", tags=["analysis"])
 
@@ -35,13 +36,17 @@ def health() -> dict[str, Any]:
             "spectral_flux",
             "mfcc_divergence",
             "isolation_forest",
+            "pitch_continuity",
             "copy_move",
         ],
     }
 
 
 @router.post("/analyze")
-async def analyze_upload(file: UploadFile = File(...)) -> dict[str, Any]:
+async def analyze_upload(
+    file: UploadFile = File(...),
+    sensitivity: SensitivityMode = Query("balanced"),
+) -> dict[str, Any]:
     """Analyze an uploaded audio file and return the full forensic JSON report."""
     orig_name = Path(file.filename or "upload.wav").name
     suffix = Path(orig_name).suffix.lower()
@@ -71,7 +76,7 @@ async def analyze_upload(file: UploadFile = File(...)) -> dict[str, Any]:
         if total_bytes == 0:
             raise AudioValidationError(f"Uploaded audio file is empty (0 bytes): {orig_name}")
 
-        report = analyze_audio(tmp_path)
+        report = analyze_audio(tmp_path, sensitivity=sensitivity)
         return serialize_report(report, tmp_path, display_filename=orig_name)
     finally:
         await file.close()

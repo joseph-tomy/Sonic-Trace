@@ -38,6 +38,16 @@ const DETECTOR_EXPLANATIONS: Record<string, { plainLabel: string; technicalDetai
     technicalDetail:
       "Copy-Move Correlation: Log-Mel diagonal self-similarity + FFT Normalized Cross-Correlation (NCC) matched this block to an earlier timestamp.",
   },
+  pitch_continuity: {
+    plainLabel: "Pitch / voice jump",
+    technicalDetail:
+      "Pitch & Timbre Continuity: Fundamental frequency (F0 semitones) and vocal-tract timbre shifted sharply across smoothed speech frames.",
+  },
+  ml_boundary_classifier: {
+    plainLabel: "AI pattern match",
+    technicalDetail:
+      "ML Boundary Classifier: Trained gradient-boosted model scored multi-detector temporal interactions as a high-probability splice boundary.",
+  },
 };
 
 export function explainVerdict(verdict: string, regionCount: number): string {
